@@ -1,19 +1,22 @@
-"""
-Основной файл, из него запускаем программу
-Я ранее уже делал большую программу через PyQt5, этот кусок взят оттуда и чуть переделан на будущее
-"""
+"""Основной файл, из него запускаем программу"""
 
 import sys
 from PyQt5.QtWidgets import QApplication
 
-# Тут будет импорт пакетов
+# from src.ui.main_window import MainWindow - когда будет написан файл, раскомментировать
+from src.core import errors
 
 
 def main():
     """Точка запуска, включаем обработчик ошибок, запускаем основное окно приложения"""
+    errors.install_excepthook()
     app = QApplication(sys.argv)
     app.setApplicationName('AudioPlayer')
-    window = MainWindow()
+    try:
+        window = MainWindow()
+    except Exception as exc:
+        errors.report_error(None, exc, 'Ошибка запуска')
+        return 1
     window.show()
     return app.exec_()
 
