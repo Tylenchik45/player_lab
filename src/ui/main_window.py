@@ -9,6 +9,8 @@ from PyQt5.QtWidgets import (QActionGroup, QFileDialog, QHBoxLayout, QLabel, QLi
 
 from src.core.player import AudioPlayer
 from src.core.playlist import Playlist
+from src.ui.about_dialog import AboutDialog
+from src.ui.settings_dialog import SettingsDialog
 from src.core import errors
 from src.core.settings import AppSettings
 
@@ -153,6 +155,7 @@ class MainWindow(QMainWindow):
         # Кнопки из раздела Вид
         menu_view = self.menuBar().addMenu('Вид')
         action_settings = menu_view.addAction('Настройки окна…')
+        action_settings.triggered.connect(self._show_settings)
         action_statusbar = menu_view.addAction('Строка состояния')
         action_statusbar.setCheckable(True)
         action_statusbar.setChecked(True)
@@ -161,6 +164,7 @@ class MainWindow(QMainWindow):
         # Кнопки из раздела Справка
         menu_help = self.menuBar().addMenu('Справка')
         action_about = menu_help.addAction('О программе')
+        action_about.triggered.connect(self._show_about)
 
     def _connect_signals(self):
         """Связать сигналы виджетов и плеера со слотами окна"""
@@ -193,9 +197,10 @@ class MainWindow(QMainWindow):
         """Окно для выбора файлов"""
         try:
             filter_text = 'Аудиофайлы (*.mp3 *.wav *.ogg *.flac);;Все файлы (*)'
-            paths, _ = QFileDialog.getOpenFileNames(self, 'Выберите аудиофайлы',
-                                                    self._settings.load_last_dir(), filter_text)
+            paths, _ = QFileDialog.getOpenFileNames(self, 'Выберите аудиофайлы', self._settings.load_last_dir(),
+                                                    filter_text)
             if paths:
+                self._settings.save_last_dir(os.path.dirname(paths[0]))
                 self._add_paths(paths)
         except Exception as exc:
             errors.report_error(self, exc)
@@ -206,6 +211,7 @@ class MainWindow(QMainWindow):
             folder = QFileDialog.getExistingDirectory(self, 'Выберите папку с музыкой', self._settings.load_last_dir())
             if not folder:
                 return
+            self._settings.save_last_dir(folder)
             tracks = []
             for name in sorted(os.listdir(folder)):
                 full = os.path.join(folder, name)
@@ -310,6 +316,7 @@ class MainWindow(QMainWindow):
         """Слайдер громкости: применить и сохранить значение."""
         try:
             self._player.set_volume(value)
+            self._settings.save_volume(value)
             self._label_volume.setText('{}%'.format(value))
         except Exception as exc:
             errors.report_error(self, exc)
@@ -389,9 +396,35 @@ class MainWindow(QMainWindow):
         self._label_current.setText(format_time(value))
         self._player.set_position(self._slider_position.value())
 
+    def _show_about(self):
+        """Справка -> О программе"""
+        try:
+            AboutDialog(self).exec_()
+        except Exception as exc:
+            errors.report_error(self, exc)
+
+    def _show_settings(self):
+        """Вид -> Настройки окна"""
+        try:
+            dialog = SettingsDialog(self.width(), self.height(), self._settings, self)
+            dialog.size_applied.connect(self._apply_window_size)
+            dialog.exec_()
+        except Exception as exc:
+            errors.report_error(self, exc)
+
+    def _apply_window_size(self, width, height):
+        """Применить новый размер окна"""
+        try:
+            self.resize(width, height)
+            self.statusBar().showMessage('Размер окна: {}×{}.'.format(width, height))
+        except Exception as exc:
+            errors.report_error(self, exc)
+
     def closeEvent(self, event):
         """Остановить плеер перед выходом"""
         try:
+            if self._settings.load_remember_size():
+                self._settings.save_window_size(self.width(),self.height())
             self._player.stop()
         except Exception as exc:
             errors.report_error(self, exc)
