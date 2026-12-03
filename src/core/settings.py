@@ -32,6 +32,11 @@ class AppSettings:
                                 self.MIN_HEIGHT, 10000)
         return width, height
 
+    def save_window_size(self, width, height):
+        """Сохранить размер окна."""
+        self._store.setValue('window/width', int(width))
+        self._store.setValue('window/height', int(height))
+
     def load_remember_size(self):
         """Флаг 'запоминать размер при выходе'"""
         raw = self._store.value('window/remember', True)
@@ -39,11 +44,22 @@ class AppSettings:
             return raw
         return str(raw).lower() in ('true', '1', 'yes')
 
+    def save_remember_size(self, enabled):
+        """Сохранить флаг запоминания размера."""
+        self._store.setValue('window/remember', bool(enabled))
+
     def load_volume(self):
         """Вернуть громкость 0..100"""
-        return self._read_int('player/volume', self.DEFAULT_VOLUME,
-                              0, 100)
+        return self._read_int('player/volume', self.DEFAULT_VOLUME, 0, 100)
+
+    def save_volume(self, volume):
+        """Сохранить громкость."""
+        self._store.setValue('player/volume', int(volume))
 
     def load_last_dir(self):
         """Вернуть последний каталог открытия файлов"""
         return str(self._store.value('files/last_dir', '') or '')
+
+    def save_last_dir(self, path):
+        """Сохранить каталог открытия файлов."""
+        self._store.setValue('files/last_dir', path)
