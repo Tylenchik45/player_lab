@@ -3,7 +3,7 @@
 import sys
 from PyQt5.QtWidgets import QApplication
 
-# from src.ui.main_window import MainWindow - когда будет написан файл, раскомментировать
+from src.ui.main_window import MainWindow
 from src.core import errors
 
 
