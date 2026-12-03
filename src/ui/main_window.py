@@ -113,25 +113,32 @@ class MainWindow(QMainWindow):
         # Кнопки работы с файлами
         menu_file = self.menuBar().addMenu('Файл')
         action_open = menu_file.addAction('Открыть файлы…')
+        action_open.setShortcut('Ctrl+O')
         action_open.triggered.connect(self._open_files)
         action_folder = menu_file.addAction('Открыть папку…')
+        action_folder.setShortcut('Ctrl+Shift+O')
         action_folder.triggered.connect(self._open_folder)
         menu_file.addSeparator()
         action_clear = menu_file.addAction('Очистить плейлист')
         action_clear.triggered.connect(self._clear_playlist)
         menu_file.addSeparator()
         action_exit = menu_file.addAction('Выход')
+        action_exit.setShortcut('Ctrl+Q')
         action_exit.triggered.connect(self.close)
 
         # Кнопки работы с воспроизведением трека
         menu_play = self.menuBar().addMenu('Воспроизведение')
         self._actions['play'] = menu_play.addAction('Воспроизвести/Пауза')
+        self._actions['play'].setShortcut('Space')
         self._actions['play'].triggered.connect(self._play_pause)
         self._actions['stop'] = menu_play.addAction('Стоп')
+        self._actions['stop'].setShortcut('Space')
         self._actions['stop'].triggered.connect(self._stop)
         self._actions['next'] = menu_play.addAction('Следующий')
+        self._actions['next'].setShortcut('Ctrl+Right')
         self._actions['next'].triggered.connect(self._next_track)
         self._actions['prev'] = menu_play.addAction('Предыдущий')
+        self._actions['prev'].setShortcut('Ctrl+Left')
         self._actions['prev'].triggered.connect(self._previous_track)
         menu_play.addSeparator()
 
@@ -155,6 +162,7 @@ class MainWindow(QMainWindow):
         # Кнопки из раздела Вид
         menu_view = self.menuBar().addMenu('Вид')
         action_settings = menu_view.addAction('Настройки окна…')
+        action_settings.setShortcut('Ctrl+P')
         action_settings.triggered.connect(self._show_settings)
         action_statusbar = menu_view.addAction('Строка состояния')
         action_statusbar.setCheckable(True)
@@ -164,6 +172,7 @@ class MainWindow(QMainWindow):
         # Кнопки из раздела Справка
         menu_help = self.menuBar().addMenu('Справка')
         action_about = menu_help.addAction('О программе')
+        action_about.setShortcut('F1')
         action_about.triggered.connect(self._show_about)
 
     def _connect_signals(self):
