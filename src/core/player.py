@@ -1,5 +1,6 @@
 """Функционал плеера"""
 
+import os
 from PyQt5.QtCore import QObject, QUrl, pyqtSignal
 from PyQt5.QtMultimedia import QMediaContent, QMediaPlayer
 
@@ -45,6 +46,9 @@ class AudioPlayer(QObject):
 
     def play_file(self, path):
         """Начать воспроизведение файла"""
+        # Если файл был удален
+        if not os.path.isfile(path):
+            raise FileNotFoundError('Файл не найден: ' + path)
         self._media.setMedia(QMediaContent(QUrl.fromLocalFile(path)))
         self._media.play()
 
